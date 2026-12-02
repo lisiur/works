@@ -1,7 +1,7 @@
 # 静态站自测与部署顺序
 
 本站由 Astro 构建输出到 `dist/`，GitHub Actions（`withastro/action`）在 push `main` 后自动构建发布；站点唯一的客户端脚本是各跳转页里的一段内联语言探测脚本（由 `LangRedirectScript.astro` 从语言登记生成：读 localStorage 记忆 + 按登记规则匹配浏览器语言后 `location.replace`，落地 `/{语言}/` 或 `/{语言}/{app}/`），无其他客户端 JS。
-（ISSUE-124 起本篇按构建体系改写；验收反馈后地址定版为 locale 前置 `/{语言}/{app}/…`。ISSUE-129 起自测脚本期望清单由语言登记与页面模板推导，不再手写。）
+（本篇按构建体系描述：地址形态定版为 locale 前置 `/{语言}/{app}/…`；自测脚本期望清单由语言登记与页面模板推导，不再手写。）
 
 ## 产物级全量自测
 
@@ -9,7 +9,7 @@
 - **症状**（脚本不当时）：大量带锚点的链接（`xxx#anchor`）被误报 404——URL 的 `#fragment` 不随 HTTP 请求发送。
 - **做法**：
   1. `pnpm verify` = `astro build` + `scripts/verify-links.mjs` + `scripts/verify-redirect.mjs`。两个脚本的期望清单（HTML 集合、地址清单、sweep 页面集、跳转用例矩阵、禁 JS 入口断言）由 `src/i18n/locales.json` + 应用文案模块文件名（`src/i18n/messages/apps/`）+ 页面模板（`src/pages/[locale]/<app>/`）**自动推导**，接语言 / 接应用无需改脚本；唯一手写项是历史下线地址 `gone`：
-     - verify-links：对 `dist/` 起零依赖静态服务（尾斜杠 → 目录 index，不存在 → 404），断言产物 HTML 集合与推导页面清单一一对应、全部页面地址（含 index 页 `.html` 直写形态）200、已下线旧地址（ISSUE-119 集合 `/en/`、`/flashnote/en/` 等；重构前旧样式路径 `/styles.css`、`/flashnote/styles.css`；locale 前置改版前的 `/{app}/{locale}/…` 页面地址）全部 404；随后爬全部页面 href/src，剥 `#fragment` 后逐一请求，断链数应为 0；
+     - verify-links：对 `dist/` 起零依赖静态服务（尾斜杠 → 目录 index，不存在 → 404），断言产物 HTML 集合与推导页面清单一一对应、全部页面地址（含 index 页 `.html` 直写形态）200、已下线旧地址（集合 `/en/`、`/flashnote/en/` 等；重构前旧样式路径 `/styles.css`、`/flashnote/styles.css`；locale 前置改版前的 `/{app}/{locale}/…` 页面地址）全部 404；随后爬全部页面 href/src，剥 `#fragment` 后逐一请求，断链数应为 0；
      - verify-redirect：从产物抽各跳转页（站点根 + 每个应用根）的内联脚本，断言判定逻辑逐字节一致、各自落地段（`HAPUAL_JUMP_PATH`）正确；mock `navigator.languages` / `navigator.language` / `localStorage` / `location.replace` 跑跳转用例矩阵（用例期望值由登记语义模拟推导——候选序 × 登记序规则匹配、记忆优先、回退兜底；站点根落 `/{语言}/`，应用根落 `/{语言}/{app}/`）；断言全部内容页不含任何 `<script>`；断言跳转页禁 JS 呈现全部登记语言的手动入口。
      - 用例条数随登记推导变化（当前双语言登记下为 17 条站点根 + 4 条应用根 + 2 条落地形态 = 23 条），口径以脚本运行输出为准，文档不再固定条数。
   2. `pnpm preview`（http://localhost:4321）人工逐页过一遍（对照线上 https://apps.hapaul.top 现状）。
