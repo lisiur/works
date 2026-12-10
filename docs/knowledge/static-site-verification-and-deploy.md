@@ -8,10 +8,10 @@
 - **场景**：任何页面 / 样式 / 数据 / 文案改动后的本地验收。**验收对象是构建产物，不是 dev 源码。**
 - **症状**（脚本不当时）：大量带锚点的链接（`xxx#anchor`）被误报 404——URL 的 `#fragment` 不随 HTTP 请求发送。
 - **做法**：
-  1. `pnpm verify` = `astro build` + `scripts/verify-links.mjs` + `scripts/verify-redirect.mjs`。两个脚本的期望清单（HTML 集合、地址清单、sweep 页面集、跳转用例矩阵、禁 JS 入口断言）由 `src/i18n/locales.json` + 应用文案模块文件名（`src/i18n/messages/apps/`）+ 页面模板（`src/pages/[locale]/<app>/`）**自动推导**，接语言 / 接应用无需改脚本；唯一手写项是历史下线地址 `gone`：
+  1. `pnpm verify` = `astro build` + `scripts/verify-links.mjs` + `scripts/verify-redirect.mjs`。两个脚本的期望清单（HTML 集合、地址清单、sweep 页面集、跳转用例矩阵、禁 JS 入口断言）由 `src/i18n/locales.json` + 应用文案模块文件名（`src/i18n/messages/apps/`）+ 页面模板（`src/pages/[locale]/<app>/`）**自动推导**，接语言 / 接应用无需改脚本——verify-links 部分无条件成立；verify-redirect 的应用根用例按应用前缀配对到各自应用根页，多应用下同样无需改脚本（见下条）；唯一手写项是历史下线地址 `gone`：
      - verify-links：对 `dist/` 起零依赖静态服务（尾斜杠 → 目录 index，不存在 → 404），断言产物 HTML 集合与推导页面清单一一对应、全部页面地址（含 index 页 `.html` 直写形态）200、已下线旧地址（集合 `/en/`、`/flashnote/en/` 等；重构前旧样式路径 `/styles.css`、`/flashnote/styles.css`；locale 前置改版前的 `/{app}/{locale}/…` 页面地址）全部 404；随后爬全部页面 href/src，剥 `#fragment` 后逐一请求，断链数应为 0；
-     - verify-redirect：从产物抽各跳转页（站点根 + 每个应用根）的内联脚本，断言判定逻辑逐字节一致、各自落地段（`HAPUAL_JUMP_PATH`）正确；mock `navigator.languages` / `navigator.language` / `localStorage` / `location.replace` 跑跳转用例矩阵（用例期望值由登记语义模拟推导——候选序 × 登记序规则匹配、记忆优先、回退兜底；站点根落 `/{语言}/`，应用根落 `/{语言}/{app}/`）；断言全部内容页不含任何 `<script>`；断言跳转页禁 JS 呈现全部登记语言的手动入口。
-     - 用例条数随登记推导变化（当前双语言登记下为 17 条站点根 + 4 条应用根 + 2 条落地形态 = 23 条），口径以脚本运行输出为准，文档不再固定条数。
+     - verify-redirect：从产物抽各跳转页（站点根 + 每个应用根）的内联脚本，断言判定逻辑逐字节一致、各自落地段（`HAPUAL_JUMP_PATH`）正确；mock `navigator.languages` / `navigator.language` / `localStorage` / `location.replace` 跑跳转用例矩阵（用例期望值由登记语义模拟推导——候选序 × 登记序规则匹配、记忆优先、回退兜底；站点根落 `/{语言}/`，应用根落 `/{语言}/{app}/`）；应用根用例以「`<appId>: `」前缀命名，执行时按前缀配对到各自应用根页、每个应用根只跑自己的用例（如 `gitpeek: …` 用例只在 `gitpeek/index.html` 上执行）——该前缀是配对依据，去掉或改名会静默漏跑；断言全部内容页不含任何 `<script>`；断言跳转页禁 JS 呈现全部登记语言的手动入口。
+     - 用例条数随登记推导变化：站点根用例随语言登记推导，应用根用例为每应用 4 条，落地形态用例为跳转页数（站点根 1 + 应用根各 1）；口径以脚本运行输出为准，文档不再固定条数。
   2. `pnpm preview`（http://localhost:4321）人工逐页过一遍（对照线上 https://apps.hapaul.top 现状）。
   3. 视觉回归（可选，UI 改动时）：`QA/GUIProbes/capture.mjs`（headless Chrome 对全部页面在 1440 / 390 两档宽度截图）+ `QA/GUIProbes/compare.mjs`（pixelmatch 逐对比对，threshold 0.1，目标 0 差异像素）。站点样式不含 `prefers-color-scheme` 查询，明暗由页面自身设计决定，无配色矩阵。
 
@@ -39,7 +39,7 @@
 ## 语言跳转页自测口径
 
 - **场景**：改动跳转页脚本、语言登记（`src/i18n/locales.json`）或语言互切链接后的本地验收。
-- **做法**：四类行为由 `pnpm verify` 的 verify-redirect 自动覆盖——① 站点根 / 应用根按浏览器语言落地（逐候选按登记规则匹配，如 `zh` 开头 → `/zh-CN/…`、`ja` 开头 → `/ja-JP/…`，全不命中落回退语言；应用根多落应用段 `/{语言}/{app}/`），且各跳转页判定逻辑逐字节一致；② 语言互切写入 `hapaul-lang`（站点级一份）后，跳转页优先落记忆语言；③ 内容页之间互切不发生探测（内容页无 `<script>`，互切只写偏好不跳页）；④ 禁 JS 时跳转页呈现全部登记语言的手动入口且均可达。人工复核用 `pnpm preview`。
+- **做法**：四类行为由 `pnpm verify` 的 verify-redirect 自动覆盖——① 站点根 / 应用根按浏览器语言落地（逐候选按登记规则匹配，如 `zh` 开头 → `/zh-CN/…`、`ja` 开头不命中任何规则 → 落回退语言（当前登记回退为 `en-US`，落 `/en-US/…`）；应用根多落应用段 `/{语言}/{app}/`），且各跳转页判定逻辑逐字节一致；② 语言互切写入 `hapaul-lang`（站点级一份）后，跳转页优先落记忆语言；③ 内容页之间互切不发生探测（内容页无 `<script>`，互切只写偏好不跳页）；④ 禁 JS 时跳转页呈现全部登记语言的手动入口且均可达。人工复核用 `pnpm preview`。
 
 ## 首页卡片登记口径
 
