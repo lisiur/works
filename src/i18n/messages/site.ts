@@ -6,8 +6,6 @@ export interface SiteCopy {
   home: {
     title: string;
     heroTagline: string;
-    sectionLabel: string;
-    sectionTitle: string;
     moreNote: string;
     copyright: string;
   };
@@ -20,8 +18,6 @@ export const siteCopy: Record<string, SiteCopy> = {
     home: {
       title: 'Hapaul Apps — Lisiur Day 的应用作品',
       heroTagline: 'Lisiur Day 打造的原创应用',
-      sectionLabel: '作品',
-      sectionTitle: '全部应用',
       moreNote: '更多应用，陆续上线。',
       copyright: '© 2026 Hapaul. All rights reserved.',
     },
@@ -31,8 +27,6 @@ export const siteCopy: Record<string, SiteCopy> = {
     home: {
       title: 'Hapaul Apps — Original Apps by Lisiur Day',
       heroTagline: 'Original apps by Lisiur Day',
-      sectionLabel: 'Apps',
-      sectionTitle: 'All Apps',
       moreNote: 'More apps coming soon.',
       copyright: '© 2026 Hapaul. All rights reserved.',
     },

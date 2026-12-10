@@ -41,8 +41,6 @@ const alternates: AlternateLink[] = localeEntries.map((alt) => ({
 
     <!-- Apps -->
     <section class="apps" id="apps">
-      <p class="section-label">{copy.home.sectionLabel}</p>
-      <h2 class="section-title">{copy.home.sectionTitle}</h2>
       <div class="apps-grid">
         {apps.map((app) => <AppCard app={app} locale={locale} />)}
       </div>
