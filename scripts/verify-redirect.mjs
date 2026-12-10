@@ -190,13 +190,16 @@ const appCases = appIds.flatMap((appId) => [
 ]);
 
 let pass = 0;
+let appRuns = 0;
 const siteScript = scripts[0].script;
 for (const [name, opts, expected] of siteCases) {
   const got = runCase(siteScript, opts);
   if (got === expected) { pass++; } else { failures.push('site: ' + name); console.log(`FAIL  site: ${name} → got ${got}, want ${expected}`); }
 }
 for (const page of scripts.slice(1)) {
-  for (const [name, opts, expected] of appCases) {
+  const appId = page.file.split('/')[0];
+  for (const [name, opts, expected] of appCases.filter(([caseName]) => caseName.startsWith(`${appId}: `))) {
+    appRuns++;
     const got = runCase(page.script, opts);
     if (got === expected) { pass++; } else { failures.push(`${page.file}: ${name}`); console.log(`FAIL  ${page.file}: ${name} → got ${got}, want ${expected}`); }
   }
@@ -213,8 +216,8 @@ for (const [name, got, expected] of resolveChecks) {
 }
 
 check(
-  `AC2: ${siteCases.length} 条站点根用例 + ${appCases.length}×${scripts.length - 1} 条应用根用例 + ${resolveChecks.length} 条落地形态用例全过`,
-  pass === siteCases.length + appCases.length * (scripts.length - 1) + resolveChecks.length,
+  `AC2: ${siteCases.length} 条站点根用例 + ${appRuns} 条应用根用例 + ${resolveChecks.length} 条落地形态用例全过`,
+  pass === siteCases.length + appRuns + resolveChecks.length,
 );
 
 // AC3：探测只发生在跳转页，全部内容页不含任何 <script>

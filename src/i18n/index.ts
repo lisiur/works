@@ -7,8 +7,10 @@ import { apps } from '../data/apps';
 import { localeCodes } from './locales';
 import { siteCopy, type SiteCopy } from './messages/site';
 import * as flashnoteCopy from './messages/apps/flashnote';
+import * as gitpeekCopy from './messages/apps/gitpeek';
 export type { SiteCopy } from './messages/site';
 export type { FlashNoteCopy } from './messages/apps/flashnote';
+export type { GitPeekCopy } from './messages/apps/gitpeek';
 
 /**
  * 应用文案模块登记表：接入新应用在 messages/apps/ 下加一份模块并在此外登记一行。
@@ -16,6 +18,7 @@ export type { FlashNoteCopy } from './messages/apps/flashnote';
  */
 const appCopyModules: Record<string, Record<string, unknown>> = {
   flashnote: flashnoteCopy.copy,
+  gitpeek: gitpeekCopy.copy,
 };
 
 // ── 深度校验 ──

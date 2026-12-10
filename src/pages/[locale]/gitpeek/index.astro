@@ -1,0 +1,85 @@
+---
+/**
+ * GitPeek 首页模板（页面单份化）：按语言登记生成全部语言，
+ * 文案取自 src/i18n/messages/apps/gitpeek.ts；功能卡 SVG 为语言中性，数量与文案条数断言一致。
+ * badge 位不渲染商店徽章（GitPeek 未上架）：单个非链接占位 pill（AC4）。
+ */
+import GitPeekLayout from '../../../layouts/GitPeekLayout.astro';
+import { abs, appCopyOf, esc, localeEntries } from '../../../i18n';
+import type { GitPeekCopy } from '../../../i18n';
+
+export function getStaticPaths() {
+  return localeEntries.map((entry) => ({ params: { locale: entry.code }, props: { locale: entry.code } }));
+}
+
+const { locale } = Astro.props;
+const copy = appCopyOf('gitpeek')[locale] as GitPeekCopy;
+
+/** 功能卡图标（语言中性，与文案六条逐条对应：多仓库侧栏 / 提交历史 / 提交 Diff / 语法高亮 / 菜单栏 / 只读安全） */
+const featureIcons = [
+  'M3 3h8v18H3V3zm10 0h8v8h-8V3zm0 10h8v8h-8v-8z',
+  'M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z',
+  'M3 6h10v2H3V6zm12 0h3V3h2v3h3v2h-3v3h-2V8h-3V6zM3 17h9v2H3v-2z',
+  'M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z',
+  'M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18v-2H3z',
+  'M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z',
+];
+if (featureIcons.length !== copy.home.features.length) {
+  throw new Error(`[i18n] 功能卡图标数（${featureIcons.length}）与文案条数（${copy.home.features.length}）不一致`);
+}
+---
+
+<GitPeekLayout
+  locale={locale}
+  page="index"
+  title={copy.home.title}
+  canonical={abs(`/${locale}/gitpeek/`)}
+  alternates={localeEntries.map((entry) => ({ hreflang: entry.hreflang, href: abs(`/${entry.code}/gitpeek/`) }))}
+>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-icon">
+      <img src="/gitpeek/images/icon.png" alt="GitPeek" class="logo-hero-icon" style="width:96px;height:96px;border-radius:inherit">
+    </div>
+    <h1>{copy.home.heroH1}</h1>
+    <p class="tagline">{copy.home.heroTagline}</p>
+    <div class="hero-badges">
+      <span class="badge-pill">{copy.home.badgePill}</span>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="features" id="features">
+    <p class="section-label">{copy.home.featuresLabel}</p>
+    <h2 class="section-title">{copy.home.featuresTitle}</h2>
+    <div class="features-grid">
+      {copy.home.features.map((feature, i) => (
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24"><path d={featureIcons[i]} /></svg>
+          </div>
+          <h3>{feature.h3}</h3>
+          <p set:html={esc(feature.p)} />
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- Highlight -->
+  <section class="highlight">
+    <div class="highlight-inner">
+      <h2>{copy.home.highlightH2}</h2>
+      <p>{copy.home.highlightP}</p>
+      <div class="highlight-visual"><img src={copy.home.highlightImg} alt="GitPeek"></div>
+    </div>
+  </section>
+
+  <!-- Privacy note -->
+  <section class="privacy-note">
+    <div class="privacy-note-inner">
+      <h2>{copy.home.privacyNoteH2}</h2>
+      <p>{copy.home.privacyNoteP}</p>
+      <a href={copy.home.privacyNoteHref}>{copy.home.privacyNoteLabel}</a>
+    </div>
+  </section>
+</GitPeekLayout>

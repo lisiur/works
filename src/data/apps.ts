@@ -23,6 +23,12 @@ export const apps: readonly AppEntry[] = [
     jumpTitle: 'FlashNote',
     jumpDescription: 'FlashNote — 捕捉每一个灵感 · Capture Every Idea.',
   },
+  {
+    id: 'gitpeek',
+    icon: '/assets/icons/gitpeek.png',
+    jumpTitle: 'GitPeek',
+    jumpDescription: 'GitPeek — 本地仓库的提交历史浏览器 · Browse local git history fast.',
+  },
 ];
 
 export function getApp(id: string): AppEntry | undefined {
